@@ -1,0 +1,12 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+.env.*.local
+.vercel
+npm-debug.log*
+.DS_Store
+playwright-report/
+test-results/
+tmp-screenshots/
