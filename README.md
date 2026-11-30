@@ -2,7 +2,8 @@
 
 An AI storefront generator built for Indian micro-creators (5K–100K followers). A creator describes what they create or sell in English, Hinglish, or Hindi, optionally adds an Instagram handle, and gets a ready-to-publish storefront with realistic INR pricing, editable bio/products, 3 themes (**Warm**, **Minimal**, **Bold**), and a shareable `/s/[slug]` URL.
 
-- **Live URL:** `<deploy-url-placeholder>` (Vercel target configured)
+- **Live URL:** https://storekit-ai.vercel.app
+- **GitHub Repository:** https://github.com/Ayushishm/storekit-ai
 
 ## Stack
 
