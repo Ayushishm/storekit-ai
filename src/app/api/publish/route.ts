@@ -9,7 +9,7 @@ import {
   cleanInstagramHandle,
   type PublishedStoreRecord,
 } from '@/lib/schema'
-import { getStoreRecord, saveStoreRecord } from '@/lib/redis'
+import { getStoreRecord, isPersistentStoreConfigured, saveStoreRecord } from '@/lib/redis'
 
 export const maxDuration = 60
 
@@ -80,6 +80,7 @@ export async function POST(req: Request) {
           slug: updated.slug,
           url: `/s/${updated.slug}`,
           editToken,
+          persisted: isPersistentStoreConfigured(),
         })
       }
     }
@@ -110,6 +111,7 @@ export async function POST(req: Request) {
       slug,
       url: `/s/${slug}`,
       editToken: newEditToken,
+      persisted: isPersistentStoreConfigured(),
     })
   } catch (err) {
     console.error('/api/publish error:', err)

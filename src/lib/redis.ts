@@ -12,11 +12,21 @@ const memoryMap =
 const counterMap =
   globalForStore.__storekitCounterMap ?? (globalForStore.__storekitCounterMap = new Map())
 
-function getRedisClient(): Redis | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN
+function getRedisConfig(): { url: string; token: string } | null {
+  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
+  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
   if (!url || !token) return null
-  return new Redis({ url, token })
+  return { url, token }
+}
+
+export function isPersistentStoreConfigured(): boolean {
+  return getRedisConfig() !== null
+}
+
+function getRedisClient(): Redis | null {
+  const cfg = getRedisConfig()
+  if (!cfg) return null
+  return new Redis(cfg)
 }
 
 export async function saveStoreRecord(record: PublishedStoreRecord): Promise<void> {

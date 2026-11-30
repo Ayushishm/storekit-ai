@@ -13,10 +13,12 @@ interface StatsPayload {
 export function PublishedSuccessModal({
   open,
   slug,
+  persisted = true,
   onClose,
 }: {
   open: boolean
   slug: string | null
+  persisted?: boolean
   onClose: () => void
 }) {
   const [copied, setCopied] = useState(false)
@@ -82,6 +84,15 @@ export function PublishedSuccessModal({
             Anyone with this link can view your products and click to register interest.
           </p>
         </div>
+
+        {!persisted && (
+          <div className="rounded-xl bg-amber-50 border border-amber-200 px-3.5 py-2.5 text-[12.5px] text-amber-900 leading-relaxed">
+            <strong>Preview mode:</strong> Connect Upstash Redis (
+            <code className="font-mono">UPSTASH_REDIS_REST_URL</code> &amp;{' '}
+            <code className="font-mono">UPSTASH_REDIS_REST_TOKEN</code>) on Vercel so this link
+            works across all devices and browsers.
+          </div>
+        )}
 
         {/* Public URL Box */}
         <div className="rounded-2xl border border-app-border bg-app-bg p-3.5 space-y-2.5">

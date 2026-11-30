@@ -56,6 +56,7 @@ export function StoreBuilderApp() {
 
   const [publishedSlug, setPublishedSlug] = useState<string | null>(null)
   const [editToken, setEditToken] = useState<string | null>(null)
+  const [publishedPersisted, setPublishedPersisted] = useState<boolean>(true)
   const [publishing, setPublishing] = useState(false)
   const [successModalOpen, setSuccessModalOpen] = useState(false)
 
@@ -311,6 +312,15 @@ export function StoreBuilderApp() {
       }
       setPublishedSlug(data.slug)
       setEditToken(data.editToken)
+      setPublishedPersisted(Boolean(data.persisted))
+      try {
+        window.localStorage.setItem(
+          `storekit_published_${data.slug}`,
+          JSON.stringify({ slug: data.slug, theme, store, handle, language })
+        )
+      } catch {
+        // Ignore storage errors
+      }
       setSuccessModalOpen(true)
     } catch {
       setAiEditError('Could not publish right now. Please try again.')
@@ -355,6 +365,7 @@ export function StoreBuilderApp() {
         <PublishedSuccessModal
           open={successModalOpen}
           slug={publishedSlug}
+          persisted={publishedPersisted}
           onClose={() => setSuccessModalOpen(false)}
         />
       </>
