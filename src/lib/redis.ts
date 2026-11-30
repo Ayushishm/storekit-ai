@@ -14,15 +14,23 @@ const counterMap =
 
 function sanitizeEnvValue(raw: string | undefined, ...prefixes: string[]): string {
   let v = (raw || '').trim()
+  const stripQuotes = (s: string) =>
+    (s.startsWith('"') && s.endsWith('"')) || (s.startsWith("'") && s.endsWith("'"))
+      ? s.slice(1, -1).trim()
+      : s
+
+  v = stripQuotes(v)
+  if (v.startsWith('export ')) {
+    v = v.slice('export '.length).trim()
+  }
   for (const key of prefixes) {
-    const prefix = `${key}=`
-    if (v.startsWith(prefix)) {
-      v = v.slice(prefix.length).trim()
+    const match = v.match(new RegExp(`^${key}\\s*=\\s*(.*)$`))
+    if (match) {
+      v = match[1].trim()
+      break
     }
   }
-  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
-    v = v.slice(1, -1).trim()
-  }
+  v = stripQuotes(v)
   return v
 }
 
