@@ -90,6 +90,11 @@ export function EditStoreScreen({
       .slice(0, 20) ||
     'your-store'
 
+  const publicShareUrl =
+    publishedSlug && typeof window !== 'undefined'
+      ? `${window.location.origin}/s/${publishedSlug}`
+      : undefined
+
   const updateProductField = (id: string, patch: Partial<Product>) => {
     onChangeStore({
       ...store,
@@ -265,6 +270,8 @@ export function EditStoreScreen({
             store={store}
             theme={theme}
             handle={handle}
+            shareUrl={publicShareUrl}
+            isDraftPreview={!publishedSlug}
             mode="inline-edit"
             language={language}
             regeneratingTarget={regeneratingTarget}
@@ -647,6 +654,8 @@ export function EditStoreScreen({
                 store={store}
                 theme={theme}
                 handle={handle}
+                shareUrl={publicShareUrl}
+                isDraftPreview={!publishedSlug}
                 mode="public"
                 forceMobileLayout
                 onProductClick={(p) => setPreviewClickedProduct(p)}
@@ -658,6 +667,8 @@ export function EditStoreScreen({
                 store={store}
                 theme={theme}
                 handle={handle}
+                shareUrl={publicShareUrl}
+                isDraftPreview={!publishedSlug}
                 mode="public"
                 onProductClick={(p) => setPreviewClickedProduct(p)}
               />

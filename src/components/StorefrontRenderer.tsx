@@ -36,6 +36,7 @@ interface StorefrontRendererProps {
   theme: ThemeId
   handle?: string
   shareUrl?: string
+  isDraftPreview?: boolean
   mode?: 'public' | 'inline-edit'
   forceMobileLayout?: boolean
   exampleLabel?: boolean
@@ -51,6 +52,7 @@ export function StorefrontRenderer({
   theme,
   handle,
   shareUrl,
+  isDraftPreview = false,
   mode = 'public',
   forceMobileLayout = false,
   exampleLabel = false,
@@ -66,7 +68,7 @@ export function StorefrontRenderer({
   })
   const [bioDraft, setBioDraft] = useState(store.bio)
   const [productDraft, setProductDraft] = useState<Product | null>(null)
-  const [shareToast, setShareToast] = useState(false)
+  const [shareToast, setShareToast] = useState('')
   const [shareFallbackOpen, setShareFallbackOpen] = useState(false)
 
   const cleanHandle = (handle || '').trim().replace(/^@+/, '')
@@ -123,6 +125,11 @@ export function StorefrontRenderer({
         }
 
   const handleShare = async () => {
+    if (isDraftPreview && !shareUrl) {
+      setShareToast('Publish your store first to get a shareable link.')
+      setTimeout(() => setShareToast(''), 3000)
+      return
+    }
     const targetUrl =
       shareUrl || (typeof window !== 'undefined' ? window.location.href : 'https://storekit.ai')
     if (typeof navigator !== 'undefined' && navigator.share) {
@@ -142,9 +149,9 @@ export function StorefrontRenderer({
     } catch {
       // Ignore clipboard failures
     }
-    setShareToast(true)
+    setShareToast('Link copied to clipboard')
     setShareFallbackOpen(true)
-    setTimeout(() => setShareToast(false), 3000)
+    setTimeout(() => setShareToast(''), 3000)
   }
 
   const startEditProfile = () => {
@@ -453,16 +460,18 @@ export function StorefrontRenderer({
             <div className="mb-4 rounded-xl bg-white border border-app-border text-app-ink px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-[13px] shadow-card">
               <span className="inline-flex items-center gap-1.5 font-medium">
                 <Check className="w-4 h-4 text-app-primary" />
-                Link copied to clipboard
+                {shareToast || 'Link copied to clipboard'}
               </span>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="text-app-primary font-semibold hover:underline min-h-[44px] inline-flex items-center"
-              >
-                Share on WhatsApp →
-              </a>
+              {shareFallbackOpen && (
+                <a
+                  href={whatsappUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-app-primary font-semibold hover:underline min-h-[44px] inline-flex items-center"
+                >
+                  Share on WhatsApp →
+                </a>
+              )}
             </div>
           )}
 

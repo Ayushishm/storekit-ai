@@ -23,6 +23,26 @@ export function LocalFallbackOrNotFound({ slug }: { slug: string }) {
       const raw = window.localStorage.getItem(`storekit_published_${slug}`)
       if (raw) {
         setLocalRecord(JSON.parse(raw) as LocalPublishedStore)
+        return
+      }
+      const draftRaw = window.localStorage.getItem('storekit_draft_v1')
+      if (draftRaw) {
+        const draft = JSON.parse(draftRaw) as {
+          publishedSlug?: string | null
+          store?: Storefront | null
+          theme?: ThemeId
+          handle?: string
+          language?: StoreLanguage
+        }
+        if (draft.publishedSlug === slug && draft.store) {
+          setLocalRecord({
+            slug,
+            store: draft.store,
+            theme: draft.theme || 'warm',
+            handle: draft.handle,
+            language: draft.language || 'English',
+          })
+        }
       }
     } catch {
       // Ignore parse/storage errors

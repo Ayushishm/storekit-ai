@@ -37,12 +37,16 @@ export function PublicStoreClient({
     }).catch(() => {})
   }
 
+  const shareUrl =
+    typeof window !== 'undefined' ? `${window.location.origin}/s/${slug}` : undefined
+
   return (
     <main className="min-h-[100dvh] flex flex-col">
       <StorefrontRenderer
         store={store}
         theme={theme}
         handle={handle}
+        shareUrl={shareUrl}
         language={language}
         mode="public"
         onProductClick={handleProductClick}
