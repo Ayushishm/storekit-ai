@@ -12,10 +12,32 @@ const memoryMap =
 const counterMap =
   globalForStore.__storekitCounterMap ?? (globalForStore.__storekitCounterMap = new Map())
 
+function sanitizeEnvValue(raw: string | undefined, ...prefixes: string[]): string {
+  let v = (raw || '').trim()
+  for (const key of prefixes) {
+    const prefix = `${key}=`
+    if (v.startsWith(prefix)) {
+      v = v.slice(prefix.length).trim()
+    }
+  }
+  if ((v.startsWith('"') && v.endsWith('"')) || (v.startsWith("'") && v.endsWith("'"))) {
+    v = v.slice(1, -1).trim()
+  }
+  return v
+}
+
 function getRedisConfig(): { url: string; token: string } | null {
-  const url = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL
-  const token = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN
-  if (!url || !token) return null
+  const url = sanitizeEnvValue(
+    process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL,
+    'UPSTASH_REDIS_REST_URL',
+    'KV_REST_API_URL'
+  )
+  const token = sanitizeEnvValue(
+    process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN,
+    'UPSTASH_REDIS_REST_TOKEN',
+    'KV_REST_API_TOKEN'
+  )
+  if (!url || !token || !url.startsWith('https://')) return null
   return { url, token }
 }
 
